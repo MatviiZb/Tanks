@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Керування танком по будь-якій поверхні: земля, дорога, пандуси й дахи будинків.
+/// Керування танком по будь-якій поверхні: земля, пандуси й дахи будинків.
 /// W/S — газ/задній хід, A/D — поворот корпусу,
 /// Q/E або миша — вежа, Shift — прискорення, Space — гальмо.
 /// </summary>
@@ -34,6 +34,9 @@ public class PlayerTankController : MonoBehaviour
     {
         _rb = GetComponent<Rigidbody>();
 
+        // Обмежуємо лише нахил X/Z; рух по всіх осях і поворот навколо Y вільні.
+        _rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+
         if (turretPivot == null)
             turretPivot = transform.Find("TurretPivot");
         if (groundCheck == null)
@@ -64,7 +67,7 @@ public class PlayerTankController : MonoBehaviour
         if (keyboard == null || _rb == null)
             return;
 
-        // Поверхня під танком: земля, дорога, пандус або дах.
+        // Поверхня під танком: земля, пандус або дах.
         RaycastHit hit = default;
         bool grounded = groundCheck != null &&
                         Physics.Raycast(groundCheck.position, Vector3.down, out hit, groundCheckDistance);
@@ -99,7 +102,7 @@ public class PlayerTankController : MonoBehaviour
 
         if (grounded && !Mathf.Approximately(throttle, 0f))
         {
-            // Автопідйом на невеликий виступ/бордюр попереду, щоб межа дороги не блокувала рух.
+            // Автопідйом на невеликий виступ/бордюр попереду.
             Vector3 probe = transform.position + driveDirection * 1.7f + Vector3.up * 0.2f;
             if (Physics.Raycast(probe, Vector3.down, out RaycastHit frontHit, 0.7f))
             {
