@@ -67,14 +67,14 @@ MonoBehaviour:
   forwardSpeed: 10
   reverseSpeed: 5.5
   boostMultiplier: 1.5
-  acceleration: 16
+  acceleration: 18
   brakeDeceleration: 26
   turnSpeed: 110
   turretTurnSpeed: 140
   mouseTurretSensitivity: 0.25
   turretPivot: {fileID: 1000000171}
   groundCheck: {fileID: 1000000251}
-  groundCheckDistance: 0.6
+  groundCheckDistance: 1
 --- !u!1 &1000000020
 GameObject:
   m_ObjectHideFlags: 0
@@ -128,7 +128,7 @@ BoxCollider:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1000000020}
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 13400000, guid: ec379ca734d947898d334fb5cce9633b, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
