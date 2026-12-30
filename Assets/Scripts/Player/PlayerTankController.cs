@@ -16,6 +16,7 @@ public class PlayerTankController : MonoBehaviour
     [SerializeField] private float acceleration = 18f;
     [SerializeField] private float brakeDeceleration = 26f;
     [SerializeField] private float turnSpeed = 110f;
+    [SerializeField] private float maxStepHeight = 0.45f;
 
     [Header("Вежа")]
     [SerializeField] private float turretTurnSpeed = 140f;
@@ -63,7 +64,7 @@ public class PlayerTankController : MonoBehaviour
         if (keyboard == null || _rb == null)
             return;
 
-        // Шукаємо поверхню під танком (земля, дорога, пандус або дах) і її нахил.
+        // Поверхня під танком: земля, дорога, пандус або дах.
         RaycastHit hit = default;
         bool grounded = groundCheck != null &&
                         Physics.Raycast(groundCheck.position, Vector3.down, out hit, groundCheckDistance);
@@ -85,23 +86,28 @@ public class PlayerTankController : MonoBehaviour
             ? Vector3.ProjectOnPlane(transform.forward, _groundNormal).normalized
             : transform.forward;
 
-        Vector3 targetVelocity = Vector3.zero;
-        if (grounded && !braking)
-        {
-            float speed = throttle >= 0f ? forwardSpeed : reverseSpeed;
-            targetVelocity = driveDirection * (throttle * speed * boost);
-        }
-        else if (!grounded)
-        {
-            // У повітрі лише слабкий контроль, вертикальну швидкість лишаємо гравітації.
-            targetVelocity = new Vector3(_rb.linearVelocity.x, _rb.linearVelocity.y, _rb.linearVelocity.z);
-        }
+        float speed = throttle >= 0f ? forwardSpeed : reverseSpeed;
+        Vector3 targetVelocity = (grounded && !braking)
+            ? driveDirection * (throttle * speed * boost)
+            : (braking ? Vector3.zero : new Vector3(_rb.linearVelocity.x, _rb.linearVelocity.y, _rb.linearVelocity.z));
 
         float rate = braking ? brakeDeceleration : (grounded ? acceleration : acceleration * 0.2f);
         Vector3 nextVelocity = Vector3.MoveTowards(_rb.linearVelocity, targetVelocity, rate * Time.fixedDeltaTime);
         if (!grounded)
             nextVelocity.y = _rb.linearVelocity.y;
         _rb.linearVelocity = nextVelocity;
+
+        if (grounded && !Mathf.Approximately(throttle, 0f))
+        {
+            // Автопідйом на невеликий виступ/бордюр попереду, щоб межа дороги не блокувала рух.
+            Vector3 probe = transform.position + driveDirection * 1.7f + Vector3.up * 0.2f;
+            if (Physics.Raycast(probe, Vector3.down, out RaycastHit frontHit, 0.7f))
+            {
+                float step = frontHit.point.y - transform.position.y;
+                if (step > 0.02f && step < maxStepHeight)
+                    _rb.linearVelocity += Vector3.up * 3f;
+            }
+        }
 
         if (grounded && !Mathf.Approximately(turn, 0f))
         {

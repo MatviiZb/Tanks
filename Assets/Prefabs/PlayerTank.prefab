@@ -70,6 +70,7 @@ MonoBehaviour:
   acceleration: 18
   brakeDeceleration: 26
   turnSpeed: 110
+  maxStepHeight: 0.45
   turretTurnSpeed: 140
   mouseTurretSensitivity: 0.25
   turretPivot: {fileID: 1000000171}
