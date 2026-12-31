@@ -32,12 +32,12 @@ public class PlayerTankController : MonoBehaviour
     // 3 точки на кожній гусениці: передня, середня, задня (локальні координати від кореня).
     private static readonly Vector3[] Samples =
     {
-        new Vector3(-1.25f, 0.45f, -1.5f),
-        new Vector3(-1.25f, 0.45f,  0.0f),
-        new Vector3(-1.25f, 0.45f,  1.5f),
-        new Vector3( 1.25f, 0.45f, -1.5f),
-        new Vector3( 1.25f, 0.45f,  0.0f),
-        new Vector3( 1.25f, 0.45f,  1.5f),
+        new Vector3(-1.35f, 0.45f, -1.7f),
+        new Vector3(-1.35f, 0.45f,  0.0f),
+        new Vector3(-1.35f, 0.45f,  1.7f),
+        new Vector3( 1.35f, 0.45f, -1.7f),
+        new Vector3( 1.35f, 0.45f,  0.0f),
+        new Vector3( 1.35f, 0.45f,  1.7f),
     };
 
     private Rigidbody _rb;
