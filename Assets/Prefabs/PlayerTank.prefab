@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1000000011}
   - component: {fileID: 1000000015}
   - component: {fileID: 1000000016}
+  - component: {fileID: 1000000017}
   m_Layer: 0
   m_Name: PlayerTank
   m_TagString: Untagged
@@ -75,6 +76,20 @@ MonoBehaviour:
   turretPivot: {fileID: 1000000171}
   groundCheck: {fileID: 1000000251}
   groundCheckDistance: 1
+--- !u!114 &1000000017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53085d99908759dd86f2ea15b8aa2af8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  config: {fileID: 11400000, guid: 31259f9db1455aa686fafe1a072784f2, type: 2}
+  firePoint: {fileID: 1000000241}
 --- !u!1 &1000000020
 GameObject:
   m_ObjectHideFlags: 0

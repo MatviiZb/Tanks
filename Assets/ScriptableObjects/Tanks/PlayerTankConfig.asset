@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63f1c1b58032586da047cb2ee58a3a50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  tankName: PlayerTank
+  fireCooldown: 0.6
+  projectileSpeed: 35
+  projectileDamage: 25
+  projectileLifetime: 3
+  projectilePrefab: {fileID: 4000000010, guid: 42d48c22424c5bdab2b39d9d6962be95, type: 3}
