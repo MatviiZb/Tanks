@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   tankName: PlayerTank
-  fireCooldown: 0.6
+  fireCooldown: 0.4
   projectileSpeed: 35
   projectileDamage: 25
   projectileLifetime: 3

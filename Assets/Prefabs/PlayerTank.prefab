@@ -1,5 +1,47 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!65 &1000000054
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000000050}
+  m_Material: {fileID: 13400000, guid: ec379ca734d947898d334fb5cce9633b, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!65 &1000000064
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000000060}
+  m_Material: {fileID: 13400000, guid: ec379ca734d947898d334fb5cce9633b, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1000000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -12,7 +54,7 @@ GameObject:
   - component: {fileID: 1000000015}
   - component: {fileID: 1000000016}
   - component: {fileID: 1000000017}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: PlayerTank
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -46,12 +88,12 @@ Rigidbody:
   m_GameObject: {fileID: 1000000010}
   serializedVersion: 4
   m_Mass: 1500
-  m_Drag: 0.5
-  m_AngularDrag: 2
+  m_Drag: 0.1
+  m_AngularDrag: 4
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 1
-  m_Constraints: 80
+  m_Constraints: 0
   m_CollisionDetection: 1
 --- !u!114 &1000000016
 MonoBehaviour:
@@ -88,8 +130,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53085d99908759dd86f2ea15b8aa2af8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  config: {fileID: 11400000, guid: 31259f9db1455aa686fafe1a072784f2, type: 2}
-  firePoint: {fileID: 1000000241}
+  maxForwardSpeed: 10
+  maxReverseSpeed: 5.5
+  boostMultiplier: 1.5
+  engineForce: 26000
+  turnTorque: 9000
+  brakeForce: 32000
+  suspensionLength: 0.6
+  springStrength: 4000
+  damperStrength: 600
+  lateralGrip: 9
+  tankLayer: 6
+  turretPivot: {fileID: 1000000171}
+  turretTurnSpeed: 140
 --- !u!1 &1000000020
 GameObject:
   m_ObjectHideFlags: 0
@@ -99,8 +152,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1000000021}
-  - component: {fileID: 1000000024}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -136,27 +188,6 @@ Transform:
   - {fileID: 1000000161}
   m_Father: {fileID: 1000000011}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1000000024
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000000020}
-  m_Material: {fileID: 13400000, guid: ec379ca734d947898d334fb5cce9633b, type: 2}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 2.96, y: 1.12, z: 3.92}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1000000030
 GameObject:
   m_ObjectHideFlags: 0
@@ -168,7 +199,7 @@ GameObject:
   - component: {fileID: 1000000031}
   - component: {fileID: 1000000032}
   - component: {fileID: 1000000033}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Hull
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -258,7 +289,7 @@ GameObject:
   - component: {fileID: 1000000041}
   - component: {fileID: 1000000042}
   - component: {fileID: 1000000043}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: GlacisPlate
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -348,13 +379,13 @@ GameObject:
   - component: {fileID: 1000000051}
   - component: {fileID: 1000000052}
   - component: {fileID: 1000000053}
-  m_Layer: 0
+  - component: {fileID: 1000000054}
+  m_Layer: 6
   m_Name: LeftTrack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
 --- !u!4 &1000000051
 Transform:
   m_ObjectHideFlags: 0
@@ -438,13 +469,13 @@ GameObject:
   - component: {fileID: 1000000061}
   - component: {fileID: 1000000062}
   - component: {fileID: 1000000063}
-  m_Layer: 0
+  - component: {fileID: 1000000064}
+  m_Layer: 6
   m_Name: RightTrack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
 --- !u!4 &1000000061
 Transform:
   m_ObjectHideFlags: 0
@@ -528,7 +559,7 @@ GameObject:
   - component: {fileID: 1000000071}
   - component: {fileID: 1000000072}
   - component: {fileID: 1000000073}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Wheel_L1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -618,7 +649,7 @@ GameObject:
   - component: {fileID: 1000000081}
   - component: {fileID: 1000000082}
   - component: {fileID: 1000000083}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Wheel_L2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -708,7 +739,7 @@ GameObject:
   - component: {fileID: 1000000091}
   - component: {fileID: 1000000092}
   - component: {fileID: 1000000093}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Wheel_L3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -798,7 +829,7 @@ GameObject:
   - component: {fileID: 1000000101}
   - component: {fileID: 1000000102}
   - component: {fileID: 1000000103}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Wheel_R1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -888,7 +919,7 @@ GameObject:
   - component: {fileID: 1000000111}
   - component: {fileID: 1000000112}
   - component: {fileID: 1000000113}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Wheel_R2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -978,7 +1009,7 @@ GameObject:
   - component: {fileID: 1000000121}
   - component: {fileID: 1000000122}
   - component: {fileID: 1000000123}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Wheel_R3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1068,7 +1099,7 @@ GameObject:
   - component: {fileID: 1000000131}
   - component: {fileID: 1000000132}
   - component: {fileID: 1000000133}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Headlight_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1158,7 +1189,7 @@ GameObject:
   - component: {fileID: 1000000141}
   - component: {fileID: 1000000142}
   - component: {fileID: 1000000143}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Headlight_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1248,7 +1279,7 @@ GameObject:
   - component: {fileID: 1000000151}
   - component: {fileID: 1000000152}
   - component: {fileID: 1000000153}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Exhaust_L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1338,7 +1369,7 @@ GameObject:
   - component: {fileID: 1000000161}
   - component: {fileID: 1000000162}
   - component: {fileID: 1000000163}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Exhaust_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1426,7 +1457,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1000000171}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: TurretPivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1466,7 +1497,7 @@ GameObject:
   - component: {fileID: 1000000181}
   - component: {fileID: 1000000182}
   - component: {fileID: 1000000183}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Turret
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1556,7 +1587,7 @@ GameObject:
   - component: {fileID: 1000000191}
   - component: {fileID: 1000000192}
   - component: {fileID: 1000000193}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Mantlet
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1646,7 +1677,7 @@ GameObject:
   - component: {fileID: 1000000201}
   - component: {fileID: 1000000202}
   - component: {fileID: 1000000203}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Barrel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1736,7 +1767,7 @@ GameObject:
   - component: {fileID: 1000000211}
   - component: {fileID: 1000000212}
   - component: {fileID: 1000000213}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: MuzzleBrake
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1826,7 +1857,7 @@ GameObject:
   - component: {fileID: 1000000221}
   - component: {fileID: 1000000222}
   - component: {fileID: 1000000223}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Hatch
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1916,7 +1947,7 @@ GameObject:
   - component: {fileID: 1000000231}
   - component: {fileID: 1000000232}
   - component: {fileID: 1000000233}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Antenna
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2004,7 +2035,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1000000241}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: FirePoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2035,7 +2066,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1000000251}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: GroundCheck
   m_TagString: Untagged
   m_Icon: {fileID: 0}

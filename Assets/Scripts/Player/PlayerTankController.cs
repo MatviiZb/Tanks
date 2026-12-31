@@ -2,44 +2,55 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Керування танком по будь-якій поверхні: земля, пандуси й дахи будинків.
-/// W/S — газ/задній хід, A/D — поворот корпусу,
-/// Q/E — поворот вежі/дула, Shift — прискорення, Space — гальмо.
+/// Фізичний рух танка по нерівній поверхні:
+/// окремі колайдери гусениць + 6 точок пружинно-демпферної підвіски +
+/// диференціальний привід і гальмування силами Rigidbody.
+/// W/S — газ/задній хід, A/D — поворот, Q/E — вежа, Shift — прискорення, Space — гальмо.
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerTankController : MonoBehaviour
 {
-    [Header("Рух")]
-    [SerializeField] private float forwardSpeed = 10f;
-    [SerializeField] private float reverseSpeed = 5.5f;
+    [Header("Двигун")]
+    [SerializeField] private float maxForwardSpeed = 10f;
+    [SerializeField] private float maxReverseSpeed = 5.5f;
     [SerializeField] private float boostMultiplier = 1.5f;
-    [SerializeField] private float acceleration = 18f;
-    [SerializeField] private float brakeDeceleration = 26f;
-    [SerializeField] private float turnSpeed = 110f;
-    [SerializeField] private float maxStepHeight = 0.45f;
+    [SerializeField] private float engineForce = 26000f;
+    [SerializeField] private float turnTorque = 9000f;
+    [SerializeField] private float brakeForce = 32000f;
+
+    [Header("Підвіска та зчеплення")]
+    [SerializeField] private float suspensionLength = 0.6f;
+    [SerializeField] private float springStrength = 4000f;
+    [SerializeField] private float damperStrength = 600f;
+    [SerializeField] private float lateralGrip = 9f;
+    [SerializeField] private int tankLayer = 6;
 
     [Header("Вежа")]
+    [SerializeField] private Transform turretPivot;
     [SerializeField] private float turretTurnSpeed = 140f;
 
-    [Header("Посилання")]
-    [SerializeField] private Transform turretPivot;
-    [SerializeField] private Transform groundCheck;
-    [SerializeField] private float groundCheckDistance = 1f;
+    // 3 точки на кожній гусениці: передня, середня, задня (локальні координати від кореня).
+    private static readonly Vector3[] Samples =
+    {
+        new Vector3(-1.25f, 0.45f, -1.5f),
+        new Vector3(-1.25f, 0.45f,  0.0f),
+        new Vector3(-1.25f, 0.45f,  1.5f),
+        new Vector3( 1.25f, 0.45f, -1.5f),
+        new Vector3( 1.25f, 0.45f,  0.0f),
+        new Vector3( 1.25f, 0.45f,  1.5f),
+    };
 
     private Rigidbody _rb;
-    private Vector3 _groundNormal = Vector3.up;
+    private int _groundMask;
 
     private void Awake()
     {
         _rb = GetComponent<Rigidbody>();
-
-        // Обмежуємо лише нахил X/Z; рух по всіх осях і поворот навколо Y вільні.
-        _rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+        _rb.maxAngularVelocity = 3f;
+        _groundMask = ~(1 << tankLayer); // промені не чіпають власні колайдери танка
 
         if (turretPivot == null)
             turretPivot = transform.Find("TurretPivot");
-        if (groundCheck == null)
-            groundCheck = transform.Find("GroundCheck");
     }
 
     private void Update()
@@ -62,12 +73,6 @@ public class PlayerTankController : MonoBehaviour
         if (keyboard == null || _rb == null)
             return;
 
-        // Поверхня під танком: земля, пандус або дах.
-        RaycastHit hit = default;
-        bool grounded = groundCheck != null &&
-                        Physics.Raycast(groundCheck.position, Vector3.down, out hit, groundCheckDistance);
-        _groundNormal = grounded ? hit.normal : Vector3.up;
-
         float throttle = 0f;
         if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) throttle += 1f;
         if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) throttle -= 1f;
@@ -76,41 +81,75 @@ public class PlayerTankController : MonoBehaviour
         if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) turn -= 1f;
         if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) turn += 1f;
 
-        float boost = keyboard.leftShiftKey.isPressed ? boostMultiplier : 1f;
+        bool boost = keyboard.leftShiftKey.isPressed;
         bool braking = keyboard.spaceKey.isPressed;
 
-        // Напрямок руху лежить у площині поверхні, тому танк заїжджає на схили й дахи.
-        Vector3 driveDirection = grounded
-            ? Vector3.ProjectOnPlane(transform.forward, _groundNormal).normalized
-            : transform.forward;
+        Vector3 up = transform.up;
+        Vector3 forward = transform.forward;
+        Vector3 right = transform.right;
 
-        float speed = throttle >= 0f ? forwardSpeed : reverseSpeed;
-        Vector3 targetVelocity = (grounded && !braking)
-            ? driveDirection * (throttle * speed * boost)
-            : (braking ? Vector3.zero : new Vector3(_rb.linearVelocity.x, _rb.linearVelocity.y, _rb.linearVelocity.z));
+        int contacts = 0;
+        Vector3 avgNormal = Vector3.zero;
 
-        float rate = braking ? brakeDeceleration : (grounded ? acceleration : acceleration * 0.2f);
-        Vector3 nextVelocity = Vector3.MoveTowards(_rb.linearVelocity, targetVelocity, rate * Time.fixedDeltaTime);
-        if (!grounded)
-            nextVelocity.y = _rb.linearVelocity.y;
-        _rb.linearVelocity = nextVelocity;
-
-        if (grounded && !Mathf.Approximately(throttle, 0f))
+        // Пружинно-демпферні сили та бокове зчеплення в кожній точці опори.
+        for (int i = 0; i < Samples.Length; i++)
         {
-            // Автопідйом на невеликий виступ/бордюр попереду.
-            Vector3 probe = transform.position + driveDirection * 1.7f + Vector3.up * 0.2f;
-            if (Physics.Raycast(probe, Vector3.down, out RaycastHit frontHit, 0.7f))
-            {
-                float step = frontHit.point.y - transform.position.y;
-                if (step > 0.02f && step < maxStepHeight)
-                    _rb.linearVelocity += Vector3.up * 3f;
-            }
+            Vector3 origin = transform.TransformPoint(Samples[i]);
+            if (!Physics.Raycast(origin, -up, out RaycastHit hit, suspensionLength, _groundMask))
+                continue;
+
+            contacts++;
+            avgNormal += hit.normal;
+
+            float compression = suspensionLength - hit.distance;
+            float pointVerticalSpeed = Vector3.Dot(_rb.GetPointVelocity(origin), up);
+            float spring = Mathf.Max(0f, compression * springStrength - pointVerticalSpeed * damperStrength);
+            _rb.AddForceAtPosition(up * spring, origin, ForceMode.Force);
+
+            float lateralSpeed = Vector3.Dot(_rb.GetPointVelocity(origin), right);
+            _rb.AddForceAtPosition(-right * (lateralSpeed * lateralGrip * _rb.mass / Samples.Length),
+                                   origin, ForceMode.Force);
         }
 
-        if (grounded && !Mathf.Approximately(turn, 0f))
+        if (contacts == 0)
+            return;
+
+        avgNormal /= contacts;
+        Vector3 driveDir = Vector3.ProjectOnPlane(forward, avgNormal).normalized;
+        float maxSpeed = (throttle >= 0f ? maxForwardSpeed : maxReverseSpeed) * (boost ? boostMultiplier : 1f);
+        float forwardSpeed = Vector3.Dot(_rb.linearVelocity, driveDir);
+
+        float driveInput = braking ? 0f : throttle;
+        if (throttle * forwardSpeed > maxSpeed)
+            driveInput = 0f;
+
+        // Диференціальний привід: ліва й права гусениці отримують різну тягу при повороті.
+        float totalDrive = driveInput * engineForce;
+        float turnForce = turn * engineForce * 0.7f;
+        for (int i = 0; i < Samples.Length; i++)
         {
-            Quaternion delta = Quaternion.Euler(0f, turn * turnSpeed * Time.fixedDeltaTime, 0f);
-            _rb.MoveRotation(_rb.rotation * delta);
+            Vector3 origin = transform.TransformPoint(Samples[i]);
+            if (!Physics.Raycast(origin, -up, out _, suspensionLength, _groundMask))
+                continue;
+
+            float sideSign = Samples[i].x < 0f ? -1f : 1f;
+            _rb.AddForceAtPosition(driveDir * ((totalDrive + turnForce * sideSign) / contacts),
+                                   origin, ForceMode.Force);
         }
+
+        // Поворот на місці (момент відносно нормалі поверхні).
+        _rb.AddTorque(avgNormal * (turn * turnTorque), ForceMode.Force);
+
+        if (braking)
+        {
+            Vector3 horizontal = Vector3.ProjectOnPlane(_rb.linearVelocity, avgNormal);
+            if (horizontal.sqrMagnitude > 0.0001f)
+                _rb.AddForce(-horizontal.normalized * Mathf.Min(horizontal.magnitude * _rb.mass * 4f, brakeForce),
+                             ForceMode.Force);
+        }
+
+        // М'який захист від перекидання на крутих схилах.
+        if (Vector3.Dot(up, Vector3.up) < 0.4f)
+            _rb.AddTorque(Vector3.Cross(up, Vector3.up) * (_rb.mass * 12f), ForceMode.Force);
     }
 }
