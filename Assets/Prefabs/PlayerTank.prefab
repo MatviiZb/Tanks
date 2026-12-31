@@ -72,7 +72,6 @@ MonoBehaviour:
   turnSpeed: 110
   maxStepHeight: 0.45
   turretTurnSpeed: 140
-  mouseTurretSensitivity: 0.25
   turretPivot: {fileID: 1000000171}
   groundCheck: {fileID: 1000000251}
   groundCheckDistance: 1

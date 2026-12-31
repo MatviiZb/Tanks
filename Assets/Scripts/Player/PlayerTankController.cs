@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// Керування танком по будь-якій поверхні: земля, пандуси й дахи будинків.
 /// W/S — газ/задній хід, A/D — поворот корпусу,
-/// Q/E або миша — вежа, Shift — прискорення, Space — гальмо.
+/// Q/E — поворот вежі/дула, Shift — прискорення, Space — гальмо.
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerTankController : MonoBehaviour
@@ -20,7 +20,6 @@ public class PlayerTankController : MonoBehaviour
 
     [Header("Вежа")]
     [SerializeField] private float turretTurnSpeed = 140f;
-    [SerializeField] private float mouseTurretSensitivity = 0.25f;
 
     [Header("Посилання")]
     [SerializeField] private Transform turretPivot;
@@ -52,10 +51,6 @@ public class PlayerTankController : MonoBehaviour
         float turretInput = 0f;
         if (keyboard.qKey.isPressed) turretInput -= 1f;
         if (keyboard.eKey.isPressed) turretInput += 1f;
-
-        var mouse = Mouse.current;
-        if (mouse != null)
-            turretInput += mouse.delta.x.ReadValue() * mouseTurretSensitivity;
 
         if (!Mathf.Approximately(turretInput, 0f))
             turretPivot.Rotate(Vector3.up, turretInput * turretTurnSpeed * Time.deltaTime, Space.Self);
