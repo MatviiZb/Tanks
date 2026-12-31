@@ -15,7 +15,7 @@ public class PlayerTankController : MonoBehaviour
     [SerializeField] private float maxReverseSpeed = 5.5f;
     [SerializeField] private float boostMultiplier = 1.5f;
     [SerializeField] private float engineForce = 26000f;
-    [SerializeField] private float turnTorque = 9000f;
+    [SerializeField] private float turnTorque = 26000f;
     [SerializeField] private float brakeForce = 32000f;
 
     [Header("Підвіска та зчеплення")]
@@ -125,7 +125,7 @@ public class PlayerTankController : MonoBehaviour
 
         // Диференціальний привід: ліва й права гусениці отримують різну тягу при повороті.
         float totalDrive = driveInput * engineForce;
-        float turnForce = turn * engineForce * 0.7f;
+        float turnForce = turn * engineForce * 1.0f;
         for (int i = 0; i < Samples.Length; i++)
         {
             Vector3 origin = transform.TransformPoint(Samples[i]);
