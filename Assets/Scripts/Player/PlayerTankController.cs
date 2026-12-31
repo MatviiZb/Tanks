@@ -132,8 +132,10 @@ public class PlayerTankController : MonoBehaviour
             if (!Physics.Raycast(origin, -up, out _, suspensionLength, _groundMask))
                 continue;
 
+            // При повороті вліво (turn < 0) права гусениця отримує більше тяги ->
+            // момент навколо Y віднімається -> корпус повертає вліво.
             float sideSign = Samples[i].x < 0f ? -1f : 1f;
-            _rb.AddForceAtPosition(driveDir * ((totalDrive + turnForce * sideSign) / contacts),
+            _rb.AddForceAtPosition(driveDir * ((totalDrive - turnForce * sideSign) / contacts),
                                    origin, ForceMode.Force);
         }
 
