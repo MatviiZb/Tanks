@@ -6,7 +6,7 @@ using UnityEngine;
 public class PlayerTankCamera : MonoBehaviour
 {
     [SerializeField] private Transform target;
-    [SerializeField] private Vector3 offset = new Vector3(0f, 11f, -19f);
+    [SerializeField] private Vector3 offset = new Vector3(0f, 7.5f, -16f);
     [SerializeField] private float smoothTime = 0.25f;
     [SerializeField] private float lookAhead = 2f;
 

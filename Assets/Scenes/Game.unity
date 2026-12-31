@@ -579,7 +579,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 1900000002}
-  offset: {x: 0, y: 11, z: -19}
+  offset: {x: 0, y: 7.5, z: -16}
   smoothTime: 0.25
   lookAhead: 2
 --- !u!1 &3000000010
